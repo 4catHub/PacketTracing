@@ -9,7 +9,8 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Privacy from "./pages/Privacy";
 import { CATEGORIES, CONTENT_CATEGORIES } from "./data/content/categories";
-import { applySeoToDocument } from "./lib/seo";
+import { applySeoToDocument, getSeo } from "./lib/seo";
+import SideAds from "./components/SideAds";
 
 function Navbar() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -81,6 +82,10 @@ function LegacyMessageDeliveryRedirect() {
 
 export default function App() {
   const [location] = useLocation();
+  const path = location.replace(/\/+$/, "") || "/";
+  const showSideAds = path === "/" ||
+    CATEGORIES.some((category) => path === `/category/${CONTENT_CATEGORIES[category].path}`) ||
+    getSeo(path).ogType === "article";
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -90,19 +95,22 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/category/:cat" component={Category} />
-          <Route path="/workflows/sms-alimtalk-delivery" component={LegacyMessageDeliveryRedirect} />
-          {CATEGORIES.map((category) => (
-            <Route key={category} path={`/${CONTENT_CATEGORIES[category].path}/:slug`} component={Detail} />
-          ))}
-          <Route path="/about" component={About} />
-          <Route path="/contact" component={Contact} />
-          <Route path="/privacy" component={Privacy} />
-          <Route component={NotFound} />
-        </Switch>
+      <main className="relative flex-1 container mx-auto px-4 py-8">
+        <SideAds enabled={showSideAds} />
+        <div className={showSideAds ? "max-w-5xl mx-auto" : undefined}>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/category/:cat" component={Category} />
+            <Route path="/workflows/sms-alimtalk-delivery" component={LegacyMessageDeliveryRedirect} />
+            {CATEGORIES.map((category) => (
+              <Route key={category} path={`/${CONTENT_CATEGORIES[category].path}/:slug`} component={Detail} />
+            ))}
+            <Route path="/about" component={About} />
+            <Route path="/contact" component={Contact} />
+            <Route path="/privacy" component={Privacy} />
+            <Route component={NotFound} />
+          </Switch>
+        </div>
       </main>
       <footer className="border-t border-border text-sm text-muted-foreground">
         <div className="container mx-auto px-4 py-6 flex flex-wrap gap-x-6 gap-y-2">
