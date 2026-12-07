@@ -1,3 +1,4 @@
+import { rustMigrationContent } from "./content/architectures/rust-migration";
 import { instagramArchitectureContent } from "./content/architectures/instagram";
 import { messageDeliveryArchitectureContent } from "./content/architectures/sms-alimtalk-delivery";
 import { ransomwareContent } from "./content/attacks/ransomware";
@@ -75,6 +76,7 @@ export type {
 } from "./content/content-types";
 
 export const contentData: ContentItem[] = [
+  rustMigrationContent,
   instagramArchitectureContent,
   messageDeliveryArchitectureContent,
   ransomwareContent,

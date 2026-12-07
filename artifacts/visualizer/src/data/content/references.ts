@@ -7,6 +7,56 @@ export interface ContentReference {
 
 // Curated background reading, not a claim that each visualization reproduces the linked implementation.
 export const CONTENT_REFERENCES: Record<string, readonly ContentReference[]> = {
+  "architecture:rust-migration": [
+    {
+      "title": "OpenAI · Scaling online storage (2026-09-11)",
+      "url": "https://openai.com/index/scaling-storage-one-billion-users-part-one/"
+    },
+    {
+      "title": "Anthropic · Migrating our Messages API to Rust (2026-11-25)",
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust"
+    },
+    {
+      "title": "OTTO Tech · Rewriting OTTO in Rust (2026-08-18)",
+      "url": "https://www.otto.de/jobs/en/blogs/techblog/rust-migration-lambdas-microservices/"
+    },
+    {
+      "title": "GitGuardian · How We Migrated the Heart of Our Platform to Rust (2026-06-01)",
+      "url": "https://blog.gitguardian.com/how-we-migrated-the-heart-of-our-platform-to-rust/"
+    },
+    {
+      "title": "The Rust Book · Ownership",
+      "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+    },
+    {
+      "title": "Rustonomicon · Data races",
+      "url": "https://doc.rust-lang.org/nomicon/races.html"
+    },
+    {
+      "title": "Python 3.14 · Garbage collector",
+      "url": "https://docs.python.org/3.14/library/gc.html"
+    },
+    {
+      "title": "Python 3.14 · Free threading",
+      "url": "https://docs.python.org/3.14/howto/free-threading-python.html"
+    },
+    {
+      "title": "Oracle · HotSpot GC tuning",
+      "url": "https://docs.oracle.com/en/java/javase/25/gctuning/introduction-garbage-collection-tuning.html"
+    },
+    {
+      "title": "Oracle · Java virtual threads",
+      "url": "https://docs.oracle.com/en/java/javase/25/core/virtual-threads.html"
+    },
+    {
+      "title": "Oracle · JDK 25 changes and AOT profiling",
+      "url": "https://docs.oracle.com/en/java/javase/25/migrate/significant-changes-jdk-25.html"
+    },
+    {
+      "title": "PyO3 · Python bindings for Rust",
+      "url": "https://pyo3.rs/"
+    }
+  ],
   "architecture:sms-alimtalk-delivery": [
     { title: "NHN Cloud · KakaoTalk Bizmessage 개요", url: "https://docs.nhncloud.com/ko/Notification/KakaoTalk%20Bizmessage/ko/Overview/" },
     { title: "NHN Cloud · 알림톡 기능과 템플릿", url: "https://docs.nhncloud.com/ko/Notification/KakaoTalk%20Bizmessage/ko/alimtalk-overview/" },
