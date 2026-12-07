@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, Route, Switch, useLocation } from "wouter";
 import { Moon, Sun } from "lucide-react";
 import Home from "./pages/Home";
@@ -82,6 +82,7 @@ function LegacyMessageDeliveryRedirect() {
 
 export default function App() {
   const [location] = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
   const path = location.replace(/\/+$/, "") || "/";
   const showSideAds = path === "/" ||
     CATEGORIES.some((category) => path === `/category/${CONTENT_CATEGORIES[category].path}`) ||
@@ -95,8 +96,8 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
-      <main className="relative flex-1 container mx-auto px-4 py-8">
-        <SideAds enabled={showSideAds} />
+      <main ref={mainRef} className="relative flex-1 container mx-auto px-4 py-8">
+        <SideAds enabled={showSideAds} mainRef={mainRef} location={location} />
         <div className={showSideAds ? "max-w-5xl mx-auto" : undefined}>
           <Switch>
             <Route path="/" component={Home} />

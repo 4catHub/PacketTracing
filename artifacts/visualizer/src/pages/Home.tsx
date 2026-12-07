@@ -83,7 +83,7 @@ export default function Home() {
       </div>
 
       {/* Cards grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div data-side-ad-anchor className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {filtered.map((item, i) => {
           const meta = CONTENT_CATEGORIES[item.category];
           const Icon = meta.icon;

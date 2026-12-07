@@ -41,7 +41,7 @@ export default function Category() {
       </header>
 
       {/* Card grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div data-side-ad-anchor className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {items.map((item, i) => (
           <motion.div
             key={item.slug}

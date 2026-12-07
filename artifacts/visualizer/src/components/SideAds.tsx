@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 // Keep each issued AdFit unit and its dimensions together. Do not resize a creative
 // or change its data-ad-width/height without issuing a matching unit in AdFit.
@@ -12,9 +12,45 @@ const railHeight = Math.max(LEFT.height, RIGHT.height);
 // 64rem matches the central max-w-5xl shell. Reserve both rails, gaps and edges.
 const mediaQuery = `(min-width: calc(64rem + ${2 * (railWidth + GAP + EDGE)}px)) and (min-height: ${railHeight + 112}px)`;
 
-function SideAdPair() {
+type AdPositionProps = {
+  mainRef: RefObject<HTMLElement | null>;
+  location: string;
+};
+
+function SideAdPair({ mainRef, location }: AdPositionProps) {
   const left = useRef<HTMLDivElement>(null);
   const right = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState<number>();
+
+  // Measure the real content start rather than assuming a fixed header height.
+  // Reposition existing slots on route changes without remounting the SDK.
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    const anchor = main?.querySelector<HTMLElement>("[data-side-ad-anchor]");
+    if (!main || !anchor) {
+      setTop(undefined);
+      return;
+    }
+
+    const sync = () => {
+      setTop(Math.max(0, anchor.getBoundingClientRect().top - main.getBoundingClientRect().top));
+    };
+    sync();
+
+    // Observe preceding sections as well as the layout: wrapped titles, font
+    // loading and responsive filters can move the anchor without resizing it.
+    const observer = new ResizeObserver(sync);
+    observer.observe(main);
+    observer.observe(anchor);
+    for (let sibling = anchor.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
+      observer.observe(sibling);
+    }
+    window.addEventListener("resize", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, [mainRef, location]);
 
   useEffect(() => {
     const leftHost = left.current;
@@ -53,15 +89,15 @@ function SideAdPair() {
     <>
       <aside
         aria-label="좌측 광고"
-        className="pointer-events-none absolute inset-y-8"
-        style={{ right: offset, width: LEFT.width }}
+        className="pointer-events-none absolute bottom-8"
+        style={{ top: top ?? "2rem", right: offset, width: LEFT.width }}
       >
         <div ref={left} className="pointer-events-auto sticky top-24" />
       </aside>
       <aside
         aria-label="우측 광고"
-        className="pointer-events-none absolute inset-y-8"
-        style={{ left: offset, width: RIGHT.width }}
+        className="pointer-events-none absolute bottom-8"
+        style={{ top: top ?? "2rem", left: offset, width: RIGHT.width }}
       >
         <div ref={right} className="pointer-events-auto sticky top-24" />
       </aside>
@@ -69,7 +105,7 @@ function SideAdPair() {
   );
 }
 
-export default function SideAds({ enabled }: { enabled: boolean }) {
+export default function SideAds({ enabled, mainRef, location }: AdPositionProps & { enabled: boolean }) {
   // Start with no ads during SSG and hydration, and never request hidden slots
   // on devices that do not have enough room for the issued ad sizes.
   const [fits, setFits] = useState(false);
@@ -81,5 +117,5 @@ export default function SideAds({ enabled }: { enabled: boolean }) {
     return () => media.removeEventListener("change", sync);
   }, []);
 
-  return enabled && fits ? <SideAdPair /> : null;
+  return enabled && fits ? <SideAdPair mainRef={mainRef} location={location} /> : null;
 }
