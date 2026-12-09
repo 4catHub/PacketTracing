@@ -4,7 +4,7 @@ export const attackEvolutionContent: ContentItem = {
   slug: "attack-evolution",
   category: "attack",
   title: "취약점 공격의 진화 · 초기 웹에서 생성형 AI까지",
-  subtitle: "버퍼 오버플로우, SQL 인젝션, 랜섬웨어, API 권한 우회와 프롬프트 인젝션을 따라 달라진 공격 표면을 살펴봅니다.",
+  subtitle: "Buffer Overflow, SQL Injection, Ransomware, BOLA/IDOR와 Prompt Injection을 따라 달라진 공격 표면을 살펴봅니다.",
   tags: ["공격 표면", "웹 보안", "클라우드", "AI 보안"],
   description: `## 시대마다 무엇이 달라졌나?
 
@@ -12,19 +12,19 @@ export const attackEvolutionContent: ContentItem = {
 
 ### 1990년대 후반 ~ 2000년대 초반 · 초기 웹과 서버
 
-브라우저가 접근할 수 있는 범위와 서버 프로세스가 접근할 수 있는 범위 사이에 틈이 있었다. **버퍼 오버플로우** 는 메모리 경계를, **디렉터리 트래버설** 은 공개 파일의 경계를 넘는다. 업로드 파일을 서버가 실행할 수 있다면 **웹셸** 이 놓일 수도 있다. 2000년 공개된 IIS 디렉터리 트래버설과 2001년 IIS를 대상으로 확산한 Code Red 웜은 이 시기 서버 위험을 보여준다.
+브라우저가 접근할 수 있는 범위와 서버 프로세스가 접근할 수 있는 범위 사이에 틈이 있었다. **Buffer Overflow** 는 메모리 경계를, **Directory Traversal** 은 공개 파일의 경계를 넘는다. 업로드 파일을 서버가 실행할 수 있다면 **Web Shell Upload** 로 서버에서 코드가 실행될 수 있다. 2000년 공개된 IIS Directory Traversal과 2001년 IIS를 대상으로 확산한 Code Red 웜은 이 시기 서버 위험을 보여준다.
 
 ### 2000년대 중반 ~ 2010년대 초반 · 웹 2.0과 사용자 데이터
 
-검색, 게시판, 로그인 기능이 늘면서 쿼리와 브라우저, 로그인 세션이 주요 경계가 됐다. **SQL 인젝션** 은 DB에서 입력과 명령을 섞고, **XSS** 는 브라우저에서 콘텐츠가 스크립트로 처리되게 한다. **CSRF** 에서는 애플리케이션이 로그인 세션을 사용자의 변경 의사로 받아들이면서 문제가 생긴다. **크리덴셜 스터핑** 은 서비스 간 비밀번호 재사용을 악용하는 계정 공격으로, 같은 시기의 로그인 환경과 함께 비교할 수 있다. OWASP의 2007년 위험 목록에는 인젝션, XSS, CSRF가 나란히 포함됐다.
+검색, 게시판, 로그인 기능이 늘면서 쿼리와 브라우저, 로그인 세션이 주요 경계가 됐다. **SQL Injection** 은 DB에서 입력과 명령을 섞고, **Cross-Site Scripting (XSS)** 은 브라우저에서 콘텐츠가 스크립트로 처리되게 한다. **Cross-Site Request Forgery (CSRF)** 에서는 애플리케이션이 로그인 세션을 사용자의 변경 의사로 받아들이면서 문제가 생긴다. **Credential Stuffing** 은 서비스 간 비밀번호 재사용을 악용하는 계정 공격으로, 같은 시기의 로그인 환경과 함께 비교할 수 있다. OWASP의 2007년 위험 목록에는 Injection, XSS, CSRF가 나란히 포함됐다.
 
 ### 2010년대 중반 ~ 2010년대 후반 · 클라우드·모바일과 금전적 피해
 
-서비스 뒤에 있는 네트워크와 백엔드가 더 많은 자원을 연결하기 시작했다. **SSRF** 는 요청을 대신 보내는 서버의 네트워크 접근 범위에서, **안전하지 않은 역직렬화** 는 외부 데이터가 서버 객체와 동작으로 이어지는 지점에서 문제가 생긴다. **랜섬웨어** 는 암호화와 업무 중단을 금전 요구에 이용한다. 2017년 워너크라이는 취약한 Windows 기기 사이에서 퍼졌고, 영국 NHS의 진료와 예약에도 영향을 줬다.
+서비스 뒤에 있는 네트워크와 백엔드가 더 많은 자원을 연결하기 시작했다. **Server-Side Request Forgery (SSRF)** 는 요청을 대신 보내는 서버의 네트워크 접근 범위에서, **Unsafe Deserialization** 는 외부 데이터가 서버 객체와 동작으로 이어지는 지점에서 문제가 생긴다. **Ransomware** 는 암호화와 업무 중단을 금전 요구에 이용한다. 2017년 WannaCry는 취약한 Windows 기기 사이에서 퍼졌고, 영국 NHS의 진료와 예약에도 영향을 줬다.
 
 ### 2020년대 ~ 현재 · API·공급망·생성형 AI
 
-하나의 사용자 동작 뒤에 API, 클라우드 IAM, 외부 패키지, 모델과 도구가 연결된다. **BOLA/IDOR** 계열 문제는 객체별 권한 검사 누락에서 생긴다. **클라우드 키 노출** 의 피해 범위는 그 키로 수행할 수 있는 작업에 달려 있다. **공급망 공격** 은 평소 신뢰하는 설치·배포 경로를 이용하며, 2020년 SolarWinds Orion 사고에서는 변조된 소프트웨어가 일부 조직에 대한 초기 접근에 쓰였다. **간접 프롬프트 인젝션** 에서는 AI가 읽는 외부 문서 같은 데이터가 모델 동작에 영향을 준다. 공유·변경 도구가 연결된 경우에는 도구 쪽의 권한과 승인 절차가 피해 범위를 결정한다.
+하나의 사용자 동작 뒤에 API, 클라우드 IAM, 외부 패키지, 모델과 도구가 연결된다. **Broken Object-Level Authorization (BOLA/IDOR)** 계열 문제는 객체별 권한 검사 누락에서 생긴다. **Cloud Credential Theft** 의 피해 범위는 탈취된 자격증명으로 수행할 수 있는 작업에 달려 있다. **Software Supply Chain Attack** 은 평소 신뢰하는 설치·배포 경로를 이용하며, 2020년 SolarWinds Orion 사고에서는 변조된 소프트웨어가 일부 조직에 대한 초기 접근에 쓰였다. **Indirect Prompt Injection** 에서는 AI가 읽는 외부 문서 같은 데이터가 모델 동작에 영향을 준다. 공유·변경 도구가 연결된 경우에는 도구 쪽의 권한과 승인 절차가 피해 범위를 결정한다.
 
 ## AI가 바꾼 두 가지
 
@@ -42,7 +42,7 @@ export const attackEvolutionContent: ContentItem = {
 
 사용자가 평소처럼 서비스를 이용하는 중에도 서버 코드, 배포물, 인가 정책에서 문제가 생길 수 있다. 장면의 **어디서 끊을까?** 에서 기법별로 적용할 수 있는 통제 지점을 확인할 수 있다.`,
   examples: [
-    "공급망 공격에서는 사용자가 공식 업데이트를 설치하는 정상 흐름이 계속된다. 신뢰를 확인해야 할 지점은 배포물이 만들어지고 전달되는 과정이다.",
+    "Software Supply Chain Attack에서는 사용자가 공식 업데이트를 설치하는 정상 흐름이 계속된다. 신뢰를 확인해야 할 지점은 배포물이 만들어지고 전달되는 과정이다.",
     "로그인한 사용자가 자기 주문을 보는 기능에서는 계정 확인과 해당 주문에 접근할 권한 확인이 각각 필요하다.",
   ],
   learningObjectives: [
@@ -65,8 +65,8 @@ export const attackEvolutionContent: ContentItem = {
     "공격을 막는 지점은 사용자 화면 밖에도 있다. 특히 서버의 객체별 인가와 실행 도구의 권한은 운영 측에서 검증해야 한다.",
   ],
   related: [
-    { slug: "ransomware", category: "attack", relation: "워너크라이 확산과 복구" },
-    { slug: "nikke-supply-chain-attack", category: "attack", relation: "공식 런처 배포 경로에서 발생한 공급망 공격" },
+    { slug: "ransomware", category: "attack", relation: "WannaCry 확산과 복구" },
+    { slug: "nikke-supply-chain-attack", category: "attack", relation: "공식 런처 배포 경로에서 발생한 Software Supply Chain Attack" },
     { slug: "log4shell", category: "attack", relation: "광범위하게 사용되는 라이브러리의 취약점" },
   ],
 };
