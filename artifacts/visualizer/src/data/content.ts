@@ -1,6 +1,7 @@
 import { rustMigrationContent } from "./content/architectures/rust-migration";
 import { instagramArchitectureContent } from "./content/architectures/instagram";
 import { messageDeliveryArchitectureContent } from "./content/architectures/sms-alimtalk-delivery";
+import { attackEvolutionContent } from "./content/attacks/attack-evolution";
 import { ransomwareContent } from "./content/attacks/ransomware";
 import { useAfterFreeContent } from "./content/failures/use-after-free";
 import { javaSecurityNov2026Content } from "./content/attacks/java-security-nov2026";
@@ -79,6 +80,7 @@ export const contentData: ContentItem[] = [
   rustMigrationContent,
   instagramArchitectureContent,
   messageDeliveryArchitectureContent,
+  attackEvolutionContent,
   ransomwareContent,
   useAfterFreeContent,
   javaSecurityNov2026Content,
