@@ -105,17 +105,61 @@ function SideAdPair({ mainRef, location }: AdPositionProps) {
   );
 }
 
+
+// Mobile placement uses its own issued unit. The full-width wrapper cancels
+// the main's 16px horizontal padding so a 320px viewport can fit the creative.
+const MOBILE = { unit: "DAN-muHcOdE24hMdfdtC", width: 320, height: 100 };
+const mobileQuery = "(min-width: 320px) and (width < 768px)";
+
+function MobileAd() {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = host.current;
+    if (!container) return;
+
+    const ins = document.createElement("ins");
+    ins.className = "kakao_ad_area";
+    ins.style.display = "none";
+    ins.dataset.adUnit = MOBILE.unit;
+    ins.dataset.adWidth = String(MOBILE.width);
+    ins.dataset.adHeight = String(MOBILE.height);
+
+    const script = document.createElement("script");
+    script.src = SCRIPT;
+    script.type = "text/javascript";
+    script.async = true;
+    container.append(ins, script);
+
+    return () => container.replaceChildren();
+  }, []);
+
+  return (
+    <aside aria-label="상단 광고" className="-mx-4 mb-6 flex justify-center">
+      <div ref={host} style={{ width: MOBILE.width, minHeight: MOBILE.height }} />
+    </aside>
+  );
+}
+
 export default function SideAds({ enabled, mainRef, location }: AdPositionProps & { enabled: boolean }) {
   // Start with no ads during SSG and hydration, and never request hidden slots
   // on devices that do not have enough room for the issued ad sizes.
-  const [fits, setFits] = useState(false);
+  const [placement, setPlacement] = useState<"none" | "side" | "mobile">("none");
   useEffect(() => {
-    const media = window.matchMedia(mediaQuery);
-    const sync = () => setFits(media.matches);
+    const desktop = window.matchMedia(mediaQuery);
+    const mobile = window.matchMedia(mobileQuery);
+    const sync = () => setPlacement(desktop.matches ? "side" : mobile.matches ? "mobile" : "none");
     sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    desktop.addEventListener("change", sync);
+    mobile.addEventListener("change", sync);
+    return () => {
+      desktop.removeEventListener("change", sync);
+      mobile.removeEventListener("change", sync);
+    };
   }, []);
 
-  return enabled && fits ? <SideAdPair mainRef={mainRef} location={location} /> : null;
+  if (!enabled) return null;
+  if (placement === "side") return <SideAdPair mainRef={mainRef} location={location} />;
+  if (placement === "mobile") return <MobileAd />;
+  return null;
 }
