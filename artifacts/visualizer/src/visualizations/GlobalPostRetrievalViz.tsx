@@ -1,8 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Database, Globe2, Network, Pause, Play, Server, Waypoints } from "lucide-react";
+import {
+  formatLatency, phaseTime, retrievalMilestones, retrievalPhaseCosts, retrievalPhaseOrder,
+  type CacheMode, type RetrievalPhase,
+} from "@/data/content/workflows/global-post-retrieval-timing";
 import "./global-post-retrieval.css";
 
-type CacheMode = "miss" | "hit";
 type Actor = "browser" | "edge" | "balancer" | "api" | "db";
 type Point = readonly [number, number];
 
@@ -43,13 +46,13 @@ const phases = {
     label: "이미지 표시", actors: ["browser", "edge"],
     description: "브라우저가 JSON의 /img/123.webp를 별도로 요청합니다. 예시의 이미지는 엣지에 있어 바로 반환됩니다.",
   },
-} as const satisfies Record<string, { label: string; actors: readonly Actor[]; description: string | Record<CacheMode, string> }>;
+} as const satisfies Record<RetrievalPhase, {
+  label: string;
+  actors: readonly Actor[];
+  description: string | Record<CacheMode, string>;
+}>;
 
-type Phase = keyof typeof phases;
-const phaseOrder: Record<CacheMode, readonly Phase[]> = {
-  miss: ["request", "cache", "origin", "database", "response", "delivery", "image"],
-  hit: ["request", "cache", "delivery", "image"],
-};
+type Phase = RetrievalPhase;
 const phaseDuration = 4300;
 
 const layouts = {
@@ -71,7 +74,7 @@ function usePlayback() {
   const [playing, setPlaying] = useState(true);
   const [snapshot, setSnapshot] = useState(false);
   const timing = useRef({ mode, index, remaining: phaseDuration });
-  const sequence = phaseOrder[mode];
+  const sequence: readonly Phase[] = retrievalPhaseOrder[mode];
 
   useEffect(() => {
     if (timing.current.index !== index || timing.current.mode !== mode) {
@@ -370,6 +373,38 @@ function RetrievalMap({ phase, mode, playing, snapshot }: { phase: Phase; mode: 
   );
 }
 
+function LatencyComparison({ mode }: { mode: CacheMode }) {
+  return (
+    <div className="gpr__comparison">
+      <table>
+        <caption>요청 시작 기준 누적 시간 · 예시</caption>
+        <thead>
+          <tr>
+            <th scope="col">경로</th>
+            <th scope="col">API 첫 바이트</th>
+            <th scope="col">본문 표시</th>
+            <th scope="col">이미지 표시</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(["hit", "miss"] as const).map((path) => {
+            const { firstByte, textVisible, imageVisible } = retrievalMilestones(path);
+            return (
+              <tr key={path} data-selected={mode === path}>
+                <th scope="row">{path.toUpperCase()}</th>
+                <td>{formatLatency(firstByte, true)}</td>
+                <td>{formatLatency(textVisible, true)}</td>
+                <td>{formatLatency(imageVisible, true)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p>연결 재사용 · DB 버퍼 적중 · 이미지 엣지 HIT를 가정합니다. 모션 재생 속도는 시연용입니다.</p>
+    </div>
+  );
+}
+
 export default function GlobalPostRetrievalViz() {
   const { mode, index, playing, snapshot, sequence, selectMode, selectPhase, toggle } = usePlayback();
   const phase = sequence[index];
@@ -378,7 +413,7 @@ export default function GlobalPostRetrievalViz() {
   return (
     <section className="gpr not-prose" aria-label="글로벌 게시글 조회 시각화">
       <div className="gpr__toolbar">
-        <h2>게시글 요청 경로</h2>
+        <h2>게시글 조회에 걸리는 시간</h2>
         <button type="button" className="gpr__button gpr__play" onClick={toggle}>
           {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           {playing ? "일시정지" : "재생"}
@@ -392,12 +427,25 @@ export default function GlobalPostRetrievalViz() {
           <strong>HIT</strong> 엣지 사본 사용
         </button>
       </div>
+      <LatencyComparison mode={mode} />
       <div className="gpr__stage">
-        <RetrievalMap key={mode} phase={phase} mode={mode} playing={playing} snapshot={snapshot} />
         <div className="gpr__caption" aria-live={playing ? "off" : "polite"} aria-atomic="true">
-          <strong>{label}</strong>
-          <p>{typeof description === "string" ? description : description[mode]}</p>
+          <div className="gpr__phase-heading">
+            <strong>{label}</strong>
+            <span className="gpr__phase-time">{formatLatency(phaseTime(phase))}</span>
+          </div>
+          <div>
+            <p>{typeof description === "string" ? description : description[mode]}</p>
+            <ul className="gpr__costs" aria-label="단계별 시간의 구성">
+              {retrievalPhaseCosts[phase].map((cost) => (
+                <li key={cost.label}>
+                  <span>{cost.label}</span> <strong>{formatLatency(cost.us)}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
+        <RetrievalMap key={mode} phase={phase} mode={mode} playing={playing} snapshot={snapshot} />
       </div>
       <div className="gpr__trace" role="group" aria-label="요청 실행 순서"
         style={{ "--columns": sequence.length } as CSSProperties}>
@@ -406,6 +454,7 @@ export default function GlobalPostRetrievalViz() {
             aria-current={step === index ? "step" : undefined}>
             <span className="gpr__step">{step + 1}</span>
             <strong>{phases[id].label}</strong>
+            <span className="gpr__trace-time">{formatLatency(phaseTime(id))}</span>
             <span className="gpr__owners">{phases[id].actors.map((actor) => actors[actor].label).join(" · ")}</span>
           </button>
         ))}
