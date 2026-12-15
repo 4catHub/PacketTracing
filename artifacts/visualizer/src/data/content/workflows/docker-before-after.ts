@@ -25,10 +25,7 @@ export const dockerBeforeAfterContent: ContentItem = {
 
 ### 참고 자료
 - [Dockerfile HEALTHCHECK 공식 문서](https://docs.docker.com/reference/dockerfile/#healthcheck)`,
-  learningObjectives: ["컨테이너 상태 감지와 자동 재시작·복구의 차이를 설명할 수 있다."],
-  commonMistakes: ["Docker HEALTHCHECK만으로 unhealthy 컨테이너가 자동 재시작되지는 않습니다. 복구 정책은 별도로 설계해야 합니다."],
   keyTakeaways: ["재시작 정책과 헬스체크, 데이터 영속성, 컨테이너 런타임 호환성을 각각 점검합니다."],
-  exercises: [{"question":"Dockerfile의 HEALTHCHECK만 지정하면 컨테이너가 unhealthy 상태에서 반드시 자동 재시작되나요?","options":["아니요, 상태 감지만 수행합니다.","예, 항상 즉시 재시작합니다.","Docker 이미지가 자동 삭제됩니다."],"answerIndex":0,"explanation":"HEALTHCHECK는 건강 상태를 보고하며 자동 복구는 별도의 구성에 달려 있습니다."}],
   steps: [
     "전통적 배포 vs Docker 배포: 수동 의존성 컴파일과 서버 환경 차이 발생 vs 완성된 Docker 이미지 배포 및 즉각 실행",
     "로그 분석: 파일 서버 경로를 직접 탐색하는 파편화된 로그 vs docker logs 및 표준 출력(stdout/stderr) 단일화",

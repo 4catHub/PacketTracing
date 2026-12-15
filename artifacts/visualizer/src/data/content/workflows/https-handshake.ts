@@ -31,10 +31,7 @@ TLS 1.3은 이전 세대(TLS 1.2의 2-RTT) 대비 레이턴시를 절반으로 �
 
 ### 참고 자료
 - [TLS 1.3 표준 RFC 8446](https://www.rfc-editor.org/info/rfc8446)`,
-  learningObjectives: ["TLS 1.3에서 서버 인증과 키 합의가 별도 단계인 이유를 설명할 수 있다."],
-  commonMistakes: ["TLS 인증서 확인만으로 모든 중간자 공격이 자동 차단되는 것은 아닙니다. 호스트 이름·유효기간·체인·정책 검증이 필요합니다."],
   keyTakeaways: ["서버 인증서의 공개키는 서명 검증에 사용되고, 임시 키 교환 값으로 공통 비밀을 유도합니다."],
-  exercises: [{"question":"TLS 1.3에서 서버의 인증서는 주로 무엇을 확인하는 데 쓰일까요?","options":["서버 신원과 서명","모든 패킷 압축률","클라이언트 쿠키 저장"],"answerIndex":0,"explanation":"인증서 검증과 서버 서명 확인은 접속 상대의 신원을 확인하는 데 도움을 줍니다."}],
   steps: [
     "Client Hello: 클라이언트가 브라우저 지원 암호 제품군(Cipher Suites) 리스트와 디피-헬만 키 교환을 위한 Key Share 값을 인증 서버에 전송",
     "Server Hello: 서버가 사용할 암호 방식을 선택하고 자신의 Key Share 값, CA 디지털 서명이 포함된 인증서를 함께 클라이언트에 반환",

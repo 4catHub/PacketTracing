@@ -66,31 +66,9 @@ export const globalPostRetrievalContent: ContentItem = {
 - **브라우저** 에서 게시글과 이미지 요청을 따로 확인합니다. TTFB는 첫 응답 바이트까지의 시간입니다. 새 연결에서는 DNS와 연결 설정 비용이 포함될 수 있으며 본문 다운로드와 렌더링은 이후에도 이어집니다.
 - **엣지** 에서 캐시 상태별로 TTFB의 p50과 p95를 비교합니다. 예를 들어 Cloudflare는 \`CF-Cache-Status\`에 HIT, MISS, REVALIDATED 등을 표시합니다.
 - **원본** 에서 Server-Timing이나 분산 트레이스로 로드 밸런서 이후의 API 대기, DB 조회, JSON 직렬화 비용을 구분합니다. 서버에서 수집한 시간 범위와 브라우저가 관찰하는 전체 왕복 범위를 함께 봅니다.`,
-  learningObjectives: [
-    "엣지 HIT, MISS, 재검증에서 원본 호출이 발생하는 조건을 설명할 수 있다.",
-    "편도, RTT, 처리 시간을 구분해 TTFB와 본문·이미지 완료 시점을 계산할 수 있다.",
-  ],
-  commonMistakes: [
-    "캐시된 이미지만 보고 게시글 API 응답도 엣지에서 HIT가 났다고 판단합니다.",
-    "대륙 간 RTT를 편도 구간마다 더하거나 DB의 shared read를 모두 물리 디스크 읽기로 해석합니다.",
-  ],
   keyTakeaways: [
     "공개 게시글 응답의 엣지 HIT는 원본 왕복과 원본 처리 비용을 현재 요청에서 제거합니다.",
     "캐시 상태별 브라우저 TTFB와 원본 트레이스를 함께 보면 네트워크와 내부 처리 지연을 구분하기 쉽습니다.",
-  ],
-  exercises: [
-    {
-      question: "엣지에서 게시글 JSON이 HIT됐고 이미지가 MISS됐습니다. 어떤 경로가 추가되나요?",
-      options: ["이미지 엣지가 이미지 원본에서 파일을 가져옵니다.", "게시글 API가 반드시 DB를 다시 조회합니다.", "브라우저가 게시글 JSON을 먼저 재검증합니다."],
-      answerIndex: 0,
-      explanation: "게시글과 이미지는 서로 다른 URL입니다. 각 요청의 원본 호출 여부는 해당 캐시의 상태와 정책에 따라 결정됩니다.",
-    },
-    {
-      question: "엣지가 만료된 사본을 동기 재검증해 304 응답을 받으면 어떻게 되나요?",
-      options: ["원본 확인 후 엣지에 있던 본문을 다시 사용합니다.", "원본이 304에 게시글 전체 본문을 포함합니다.", "엣지에서 원본까지의 왕복은 발생하지 않습니다."],
-      answerIndex: 0,
-      explanation: "304는 저장본을 재사용할 수 있다는 검증 응답입니다. 전송할 게시글 본문은 줄지만 엣지는 원본의 검증 응답을 기다립니다.",
-    },
   ],
   steps: retrievalPhaseOrder.miss.map((phase) => `${formatLatency(phaseTime(phase))} · ${stepNarrative[phase]}`),
   examples: [

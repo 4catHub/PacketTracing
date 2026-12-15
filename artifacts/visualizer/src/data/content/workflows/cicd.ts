@@ -31,10 +31,7 @@ CI 검증을 통과한 코드를 배포 가능한 아티팩트로 만들고 스�
 
 ### 참고 자료
 - [GitHub Actions 공식 문서](https://docs.github.com/en/actions)`,
-  learningObjectives: ["Continuous Delivery와 Continuous Deployment의 승인 차이를 구분할 수 있다."],
-  commonMistakes: ["CI/CD 자동화가 모든 프로젝트에서 동일한 파이프라인 순서와 무중단 배포를 보장하는 것은 아닙니다."],
   keyTakeaways: ["CI는 변경 검증, Delivery는 배포 가능한 상태의 유지, Deployment는 승인 없는 자동 배포로 구분합니다."],
-  exercises: [{"question":"테스트 통과 후 운영 배포에 수동 승인을 유지할 수 있는 방식은?","options":["Continuous Delivery","Continuous Deployment만 가능","버전 관리 없이 수동 파일 복사"],"answerIndex":0,"explanation":"Continuous Delivery는 자동 검증과 배포 준비를 수행하며 최종 운영 배포에 승인 단계를 둘 수 있습니다."}],
   steps: [
     "개발자가 코드를 Push → GitHub Actions / GitLab CI / Jenkins 트리거 발생",
     "의존성 설치, 소스 컴파일, 빌드 아티팩트 생성",

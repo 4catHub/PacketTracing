@@ -178,28 +178,9 @@ export const webInfrastructureEvolutionContent: ContentItem = {
     { category: "workflow", slug: "db-replication-sharding", relation: "읽기 복제와 데이터 분할" },
     { category: "workflow", slug: "monolith-vs-msa", relation: "서비스 경계와 배포 단위" },
   ],
-  learningObjectives: [
-    "관측 지표로 앱, DB, 네트워크 병목을 구분한다.",
-    "캐시·큐·복제를 도입했을 때 요청과 데이터 경로가 어떻게 달라지는지 읽는다.",
-    "서비스 및 리전 분리에 따르는 운영·비용·정합성의 변화를 설명한다.",
-  ],
   keyTakeaways: [
     "서버 수를 늘려도 공유 DB, 디스크, 네트워크가 포화되면 처리량이 제한된다.",
     "단계는 가상 서비스의 성장 사례다. 실제 도입 순서는 병목과 복구 목표에 따라 달라진다.",
     "CDN은 파일 전달, 큐는 작업 대기, DB Replica는 읽기 분산과 복제본 유지에 각각 쓰인다.",
-  ],
-  exercises: [
-    {
-      question: "영상 업로드 요청의 응답 시간 대부분이 변환 작업에서 쓰인다. 사용자가 즉시 재생할 필요가 없다면 어떤 변경이 적합할까?",
-      options: ["변환을 워커로 옮기고 영속적으로 접수한 뒤 202 응답", "읽기 Replica 추가", "DB와 앱을 동일한 호스트에 배치"],
-      answerIndex: 0,
-      explanation: "접수와 완료를 분리하면 변환이 HTTP 연결을 점유하는 시간을 줄이고, 변환 워커를 따로 확장할 수 있다.",
-    },
-    {
-      question: "앱 서버를 늘렸지만 DB Primary의 쓰기 IOPS가 계속 포화된다. 먼저 확인할 것은?",
-      options: ["쓰기 쿼리와 인덱스 비용, 단일 노드의 쓰기 한계", "정적 파일의 CDN 적중률", "읽기 Replica를 쓰기 대상으로 바로 사용"],
-      answerIndex: 0,
-      explanation: "쓰기 병목의 원인을 측정한 뒤 쿼리 개선이나 쓰기 소유권 분할을 검토한다. 일반적인 읽기 Replica는 Primary 쓰기 부하를 분산하지 않는다.",
-    },
   ],
 };

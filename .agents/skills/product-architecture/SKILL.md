@@ -45,7 +45,7 @@ Place the complete diagram first, followed by two exploration areas. The shared 
 ## Detail-page article contract
 
 - Reuse the site's normal Detail page for breadcrumbs, title and tags, visualization, Markdown overview, key takeaways, practical applications, adoption cases, references, and related links.
-- Do **not** populate `steps`, `exercises`, `learningObjectives`, or `commonMistakes` on Architecture items. Architecture pages omit 핵심 단계, 학습 목표, 자주 하는 오해, and LearningCheck.
+- Omit `steps` on Architecture items. The relationship map and component explorer explain the structure.
 - Populate at least one sourced `adoptionCases` entry with `region`, `organization`, `useCase`, `sourceTitle`, `sourceUrl`, and `verifiedAt` in YYYY-MM-DD form. The shared Detail page renders these in 국내·해외 활용 사례. Distinguish Korean brands operating overseas from in-country usage, and historical case studies from confirmed current usage.
 - Source technical claims from primary product documentation. Use documented case studies for adopters and working HTTPS URLs in CONTENT_REFERENCES and case records. Verify plan, region, and version-dependent claims before adding them.
 - Keep the article, diagram, and inspector consistent in terminology. Use the overview to explain the product, public objects and interfaces, practical patterns, and trade-offs.
@@ -53,7 +53,7 @@ Place the complete diagram first, followed by two exploration areas. The shared 
 ## Implementation and verification
 
 1. Register typed content under `data/content/architectures` and the top-level catalog. Bind the React and TypeScript visualization lazily under `architectures`. Use the existing route, Detail, SEO, sitemap, and content audit.
-2. Check that other categories retain their existing behavior. The audit must continue to reject populated Architecture fields reserved for steps, exercises, learning objectives, and misconceptions.
+2. Check that the audit rejects populated `steps` on Architecture items and that other categories still display their steps.
 3. Verify the map and all relationship labels at desktop and narrow widths in light and dark mode. Test selection from both the map and the explorer by mouse and keyboard, synchronized selected states, hyphen lists, in-place inspector updates, and stable map and scroll position. Verify that playback controls are absent.
 4. Run TypeScript checks, the production build, and the sitemap and content checks. Identify any unverified state explicitly.
 5. Follow the repository delivery policy for a single commit and PR review.

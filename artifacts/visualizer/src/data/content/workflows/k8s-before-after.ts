@@ -30,10 +30,7 @@ export const k8sBeforeAfterContent: ContentItem = {
 
 ### 참고 자료
 - [Kubernetes Deployment 공식 문서](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)`,
-  learningObjectives: ["Pod 재시작, Deployment 재생성, 노드 장애 복구의 책임 주체를 구분할 수 있다."],
-  commonMistakes: ["Kubernetes가 자동 복구를 시도하더라도 새 Pod의 준비 시간, 용량 및 노드 상태에 따라 복구 시간과 무중단 여부가 달라집니다."],
   keyTakeaways: ["readiness probe, 복제본 수, 롤링 업데이트 전략과 PodDisruptionBudget 등 구성을 함께 점검해야 합니다."],
-  exercises: [{"question":"Kubernetes 롤링 업데이트가 항상 무중단을 보장하지 않는 이유는?","options":["준비 상태·용량·설정에 의존하기 때문에","쿠버네티스가 TLS를 지원하지 않기 때문에","파드가 병렬로 실행될 수 없기 때문에"],"answerIndex":0,"explanation":"신규 Pod의 준비와 충분한 가용 용량을 확보하지 않으면 교체 과정에서 서비스 공백이 생길 수 있습니다."}],
   steps: [
     "(Before) 단일 서버 장애 → 서비스 전체 다운, 수동 복구까지 수분~수시간",
     "(Before) 트래픽 급증 → 수동 스케일 아웃, 느린 대응",

@@ -2,7 +2,6 @@ import { contentData } from "../src/data/content";
 import { CONTENT_CATEGORIES, categoryForPath } from "../src/data/content/categories";
 import { VISUALIZER_REGISTRY } from "../src/visualizations/registry";
 import { getContentReferences } from "../src/data/content/references";
-import { presentLearningExercise } from "../src/lib/learning-exercises";
 
 const keys = new Set<string>();
 const errors: string[] = [];
@@ -14,16 +13,16 @@ for (const item of contentData) {
   if (!item.title.trim() || !item.description.trim() || !item.examples.length) {
     errors.push(`Missing required explanatory content: ${key}`);
   }
-  if (!item.keyTakeaways?.length || (item.category !== "architecture" && (!item.learningObjectives?.length || !item.exercises?.length))) {
-    errors.push(`Missing learning guidance or exercise: ${key}`);
+  if (!item.keyTakeaways?.length) {
+    errors.push(`Missing key takeaways: ${key}`);
   }
   const references = getContentReferences(item);
   if (item.category === "failure" && (!item.steps?.length || !references.length)) {
     errors.push(`Failure needs stages and references: ${key}`);
   }
   if (item.category === "architecture") {
-    if (item.steps?.length || item.exercises?.length || item.learningObjectives?.length || item.commonMistakes?.length) {
-      errors.push("Architecture must not use steps, exercises, learning objectives or misconceptions: " + key);
+    if (item.steps?.length) {
+      errors.push(`Architecture must not use sequential steps: ${key}`);
     }
     if (!item.adoptionCases?.length) {
       errors.push("Architecture needs sourced adoption cases: " + key);
@@ -41,20 +40,6 @@ for (const item of contentData) {
   for (const reference of references) {
     if (!reference.title.trim() || !/^https:\/\/[^\s]+$/.test(reference.url)) {
       errors.push(`Invalid reference: ${key}`);
-    }
-  }
-  for (const [index, exercise] of (item.exercises ?? []).entries()) {
-    if (!exercise.question.trim() || exercise.options.length < 2 || exercise.options.some((option) => !option.trim()) ||
-        !Number.isInteger(exercise.answerIndex) || exercise.answerIndex < 0 || exercise.answerIndex >= exercise.options.length || !exercise.explanation.trim()) {
-      errors.push(`Invalid exercise: ${key} #${index + 1}`);
-    }
-  }
-  for (const [index, exercise] of (item.exercises ?? []).entries()) {
-    if (exercise.options.length < 2) continue;
-    const displayed = presentLearningExercise(exercise, `${key}:${index}`);
-    if (displayed.options.length !== exercise.options.length || displayed.options[displayed.answerIndex] !== exercise.options[exercise.answerIndex] ||
-        displayed.options.some((option) => !exercise.options.includes(option))) {
-      errors.push(`Question answer changed by presentation order: ${key} #${index + 1}`);
     }
   }
   const path = CONTENT_CATEGORIES[item.category].path;

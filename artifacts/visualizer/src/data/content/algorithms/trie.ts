@@ -27,10 +27,7 @@ export const trieContent: ContentItem = {
 
 ### 실행 예제로 확인하기
 'cat'과 'car'를 삽입하면 c→a 노드까지는 공유하고 마지막 문자 t와 r에서 분기됩니다. 'ca' 경로는 존재하므로 startsWith('ca')는 참이지만, 단어 종료 표시가 없다면 search('ca')는 거짓입니다.`,
-  learningObjectives: ["접두사 경로 존재와 완성된 단어 등록 여부를 구분할 수 있다."],
-  commonMistakes: ["트라이에서는 경로가 있다는 사실만으로 완성된 단어가 저장되었다고 판단하면 안 됩니다."],
   keyTakeaways: ["단어 길이 L에 비례해 경로를 따라 탐색하며, 자동완성 목록 수집에는 하위 트리 순회 비용이 추가됩니다."],
-  exercises: [{"question":"'cat'과 'car'만 저장한 트라이에서 search('ca') 결과는?","options":["false","true","노드가 없어 오류"],"answerIndex":0,"explanation":"접두사 ca는 존재하지만 완성 단어 표시가 없으므로 search는 false입니다."}],
   steps: [
     "루트(Root) 노드부터 시작하여 삽입/탐색 대상 단어의 첫 번째 문자 위치로 이동",
     "단어의 각 문자에 대응하는 자식 노드가 존재하지 않으면 새 노드를 동적 생성 및 연결",

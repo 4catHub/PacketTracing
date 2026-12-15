@@ -40,32 +40,9 @@ export const oauthFlowContent: ContentItem = {
 
 ### 4. 실패가 발생하는 지점
 동의를 거부하면 등록된 콜백에 \`error=access_denied\`가 올 수 있습니다. 제공자가 만료·재사용 코드나 불일치한 verifier를 받으면 토큰 교환을 거부합니다. ID Token 검증에 실패하면 앱 서버가 세션 발급을 중단합니다. 성공 시에는 새 세션 ID를 발급하고 HTTPS에서 \`HttpOnly\`와 \`Secure\`가 설정된 쿠키로 전달합니다. 시각화는 사이트 간 최상위 GET 콜백을 쓰는 예시로 \`SameSite=Lax\`를 사용합니다.`,
-  learningObjectives: [
-    "브라우저 리다이렉트와 백엔드 토큰 교환을 구분할 수 있다.",
-    "state, PKCE, nonce를 어느 참여자가 언제 확인하는지 설명할 수 있다.",
-    "ID Token, Access Token, 서비스 세션 쿠키의 사용처를 구분할 수 있다.",
-  ],
-  commonMistakes: [
-    "Access Token만 보고 서비스 사용자의 신원을 확정하는 경우. OIDC 클라이언트는 검증된 ID Token의 발급자와 사용자 식별자로 계정을 연결합니다.",
-    "PKCE를 클라이언트 인증으로 사용하는 경우. PKCE는 코드를 원래 인가 요청에 연결하고, 기밀 클라이언트는 등록된 방식으로 별도 인증합니다.",
-  ],
   keyTakeaways: [
     "브라우저는 인가 코드와 서비스 세션 쿠키를 전달하고, 이 웹 백엔드는 제공자 토큰을 서버에서 처리합니다.",
     "앱 서버는 콜백에서 state를, ID Token에서 nonce를 확인합니다. 인가 서버는 코드 교환 중 PKCE verifier를 확인합니다.",
-  ],
-  exercises: [
-    {
-      question: "콜백의 state가 저장된 로그인 시도와 다르면 앱 서버는 어떻게 처리해야 할까요?",
-      options: ["토큰 교환 전에 로그인 시도를 중단한다.", "인가 코드만 있으면 교환한다.", "새 state를 만들어 같은 코드를 교환한다."],
-      answerIndex: 0,
-      explanation: "콜백을 시작했던 브라우저의 로그인 시도와 연결할 수 있어야 코드 교환을 진행합니다.",
-    },
-    {
-      question: "앱 서버가 UserInfo를 호출할 때 Authorization 헤더에 넣는 값은 무엇인가요?",
-      options: ["Access Token", "ID Token", "서비스 세션 쿠키"],
-      answerIndex: 0,
-      explanation: "Access Token은 보호 리소스에 접근할 권한을 나타냅니다. ID Token은 신원 확인에, 서비스 쿠키는 서비스 세션 유지에 사용합니다.",
-    },
   ],
   steps: oauthLoginPhases.map(({ title, summary }) => `${title} — ${summary}`),
   examples: [
