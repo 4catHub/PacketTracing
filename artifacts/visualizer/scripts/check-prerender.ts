@@ -23,12 +23,12 @@ for (const route of routes) {
     if (!html.includes('data-testid="description-section"') || !html.includes('data-testid="visualization-panel"') || !html.includes('data-testid="reference-section"')) {
       throw new Error(`Detail body missing: ${route}`);
     }
-    if (route.startsWith(`/${CONTENT_CATEGORIES.architecture.path}/`)) {
-      if (!html.includes('data-testid="adoption-section"') || html.includes('data-testid="learning-check"')) {
-        throw new Error(`Architecture must show adoption, not quiz: ${route}`);
-      }
-    } else if (!html.includes('data-testid="learning-check"')) {
-      throw new Error(`Learning check missing: ${route}`);
+    const removedHeading = /<h[1-6]\b[^>]*>(?:학습 확인|학습 목표|자주 하는 오해|자주 묻는 질문|FAQ|문제 풀이)<\/h[1-6]>/i;
+    if (html.includes('data-testid="learning-check"') || removedHeading.test(html)) {
+      throw new Error(`Unexpected quiz or FAQ section: ${route}`);
+    }
+    if (route.startsWith(`/${CONTENT_CATEGORIES.architecture.path}/`) && !html.includes('data-testid="adoption-section"')) {
+      throw new Error(`Architecture adoption cases missing: ${route}`);
     }
   }
   count++;

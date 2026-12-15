@@ -36,10 +36,7 @@ JWT의 무상태성을 유지하면서 분실/탈취 위험을 최소화하기 �
 
 ### 참고 자료
 - [JSON Web Token 표준 RFC 7519](https://www.rfc-editor.org/info/rfc7519)`,
-  learningObjectives: ["세션 ID 검증과 서명된 JWT의 검증·무효화 과정을 비교할 수 있다."],
-  commonMistakes: ["JWT가 항상 암호화되는 것은 아니며 일반적인 서명형 JWT의 payload는 쉽게 디코딩할 수 있습니다. 무효화는 거부 목록이나 토큰 버전 관리로 구현할 수 있습니다."],
   keyTakeaways: ["JWT를 HttpOnly 쿠키로 전달한다면 CSRF 방어도 별도로 고려해야 합니다."],
-  exercises: [{"question":"서명만 된 JWT의 payload에 비밀번호를 그대로 넣으면 안 되는 이유는?","options":["암호화되어 있지 않아 내용을 읽을 수 있어서","압축되기 때문에","항상 서버 저장소에 기록되기 때문에"],"answerIndex":0,"explanation":"JWS 형태의 JWT는 서명으로 무결성을 검증하지만 payload를 비밀로 유지하지는 않습니다."}],
   steps: [
     "대기 상태: 관람객(클라이언트)이 로그인을 위해 콘서트장 매표소에 접근합니다.",
     "로그인 요청: 매표소에 신분증(ID/PW)을 제출하여 신원 확인을 요청합니다.",

@@ -39,10 +39,7 @@ REST API는 HTTP/1.1뿐 아니라 HTTP/2·HTTP/3도 사용할 수 있으며 표�
 
 ### 참고 자료
 - [gRPC 공식 소개](https://grpc.io/docs/what-is-grpc/introduction/)`,
-  learningObjectives: ["REST의 표현 형식과 HTTP 버전, gRPC의 RPC 방식이 서로 다른 비교 축임을 구분할 수 있다."],
-  commonMistakes: ["REST는 HTTP/1.1이나 JSON만을 뜻하지 않습니다. HTTP/2 또는 HTTP/3에서도 REST API를 제공할 수 있습니다."],
   keyTakeaways: ["페이로드 크기와 속도는 스키마·메시지 크기·압축·네트워크 환경에 따라 달라져 고정 배율로 단정할 수 없습니다."],
-  exercises: [{"question":"REST API와 gRPC를 비교할 때 타당한 설명은?","options":["REST도 HTTP/2를 사용할 수 있다","REST는 반드시 XML만 사용한다","gRPC는 항상 DB를 한 번만 읽는다"],"answerIndex":0,"explanation":"REST는 자원 중심 API 설계 스타일이며 특정 HTTP 버전이나 데이터 표현을 강제하지 않습니다."}],
   steps: [
     "표현 방식 비교 — REST API는 JSON 등 다양한 콘텐츠 유형을 사용할 수 있고, gRPC는 일반적으로 Protobuf 스키마로 직렬화합니다.",
     "전송 계층 비교 — REST도 HTTP/2 다중화를 사용할 수 있으며, gRPC는 HTTP/2 스트림 기반 RPC를 지원합니다.",

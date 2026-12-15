@@ -59,9 +59,6 @@ Elasticsearch의 refresh는 색인 변경을 검색에서 볼 수 있게 하는 
 - [Elastic의 검색 가능 시점과 refresh](https://www.elastic.co/docs/manage-data/data-store/near-real-time-search)`,
   steps: ["URL 발견과 수집 대기열", "접근 규칙과 수집 일정 확인", "페이지 요청·응답과 렌더링", "본문 추출과 색인 대상 판별", "문장 토큰화와 정규화", "단어별 역색인 생성", "검색 가능한 색인으로 반영", "검색어 입력과 분석", "역색인에서 후보 문서 조회", "후보 필터링과 순위 결정", "제목·URL·스니펫 구성", "검색 결과 표시"],
   examples: ["스프링 캐시 — 두 검색어의 역색인 목록을 교집합하여 D1·D2 선택", "문서 수정 — 재수집 후 새 내용으로 색인을 갱신하고 검색에 반영", "수집 제한 — robots.txt와 noindex의 서로 다른 역할 확인"],
-  learningObjectives: ["수집, 색인, 검색 결과 제공의 책임을 구분한다.", "역색인으로 검색 후보를 찾는 과정을 설명한다.", "수집 및 색인 제한과 검색 노출의 차이를 이해한다."],
-  exercises: [{ question: "스프링 → D1·D2·D3, 캐시 → D1·D2일 때 두 단어가 모두 필요한 검색의 후보는?", options: ["D1과 D2", "D3만", "D1·D2·D3 모두"], answerIndex: 0, explanation: "두 목록의 교집합은 D1과 D2입니다. 실제 결과 순위는 다른 조건과 점수에 따라 달라집니다." }],
-  commonMistakes: ["크롤링 성공이 색인이나 검색 결과 노출을 보장하지는 않습니다.", "robots.txt로 차단하면 noindex 지시를 읽지 못할 수 있습니다.", "색인 직후 검색 결과에 반드시 바로 반영되는 것은 아닙니다."],
   keyTakeaways: ["수집·색인과 검색 요청은 독립적으로 진행되고 색인을 공유합니다.", "역색인은 단어에서 해당 문서 목록을 빠르게 찾도록 돕습니다."],
   related: [{ slug: "db-indexing", category: "workflow", relation: "데이터베이스 인덱스와 검색 구조 비교" }, { slug: "framework-rendering", category: "workflow", relation: "렌더링 방식과 크롤러의 콘텐츠 접근" }],
 };

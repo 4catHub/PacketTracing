@@ -8,7 +8,6 @@ import { VISUALIZER_REGISTRY } from "@/visualizations/registry";
 import { ReactArchitectureOverview } from "@/components/overviews/ReactArchitectureOverview";
 import { UniversalOverview } from "@/components/overviews/UniversalOverview";
 import NotFound from "./not-found";
-import { LearningCheck } from "@/components/LearningCheck";
 import { getContentReferences } from "@/data/content/references";
 
 function VizFallback() {
@@ -241,25 +240,31 @@ export default function Detail() {
           </div>
         )}
 
-        {item.category !== "architecture" && item.learningObjectives && item.learningObjectives.length > 0 && (
-          <section className="rounded-xl border border-border bg-card p-5 space-y-2">
-            <h2 className="text-lg font-semibold">학습 목표</h2>
-            <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">{item.learningObjectives.map((goal) => <li key={goal}>{goal}</li>)}</ul>
-          </section>
+        {item.category !== "architecture" && item.steps && item.steps.length > 0 && (
+          <div className="mt-8 space-y-3">
+            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+              <span className="w-1.5 h-4 rounded-full bg-primary" />
+              {item.category === "failure" ? "장애 발생 흐름" : "핵심 단계"}
+            </h3>
+            <ol className="space-y-2.5">
+              {item.steps.map((step, i) => (
+                <li key={i} className="flex items-start gap-3 p-3.5 bg-card border border-border/70 rounded-xl shadow-xs">
+                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center mt-0.5 shadow-xs">
+                    {i + 1}
+                  </span>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{step}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
-        {item.category !== "architecture" && item.commonMistakes && item.commonMistakes.length > 0 && (
-          <section className="rounded-xl border border-border bg-card p-5 space-y-2">
-            <h2 className="text-lg font-semibold">자주 하는 오해</h2>
-            <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">{item.commonMistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul>
-          </section>
-        )}
+
         {item.keyTakeaways && item.keyTakeaways.length > 0 && (
           <section className="rounded-xl border border-border bg-card p-5 space-y-2">
             <h2 className="text-lg font-semibold">핵심 정리</h2>
             <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">{item.keyTakeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul>
           </section>
         )}
-        {item.category !== "architecture" && item.exercises && item.exercises.length > 0 && <LearningCheck key={item.slug} exercises={item.exercises} topicId={item.category + ":" + item.slug} />}
         {item.category === "architecture" && item.adoptionCases && item.adoptionCases.length > 0 && (
           <section className="mt-8 space-y-3" data-testid="adoption-section" aria-labelledby="adoption-title">
             <h3 id="adoption-title" className="text-base font-bold text-foreground flex items-center gap-2">
@@ -282,24 +287,6 @@ export default function Detail() {
               ))}
             </div>
           </section>
-        )}
-        {item.category !== "architecture" && item.steps && item.steps.length > 0 && (
-          <div className="mt-8 space-y-3">
-            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-              <span className="w-1.5 h-4 rounded-full bg-primary" />
-              {item.category === "failure" ? "장애 발생 흐름" : "핵심 단계"}
-            </h3>
-            <ol className="space-y-2.5">
-              {item.steps.map((step, i) => (
-                <li key={i} className="flex items-start gap-3 p-3.5 bg-card border border-border/70 rounded-xl shadow-xs">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center mt-0.5 shadow-xs">
-                    {i + 1}
-                  </span>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{step}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
         )}
 
         {item.examples && item.examples.length > 0 && (

@@ -57,8 +57,10 @@ Treat a topic as one integrated change:
 3. Add or update the default-exported visualization component.
 4. Bind its plural category path and slug in `VISUALIZER_REGISTRY` with `lazy(() => import(...))`.
 5. Check that every `related` target exists and use the matching plural routes (`/workflows/:slug`, `/attacks/:slug`, `/failures/:slug`, `/algorithms/:slug`, `/architectures/:slug`).
-6. For `failure`, reuse the shared detail page used by attacks. Start with expected behavior, then explain the failing transition, observed symptoms, diagnosis and prevention. Supply stages, exercises and references.
-7. For `architecture`, read `.agents/skills/product-architecture/SKILL.md`. Do not add a step player, LearningCheck, learning objectives or misconception sections; omit `steps`, `exercises`, `learningObjectives` and `commonMistakes` in source data, and require sourced adoptionCases rendered by shared Detail.
+6. For `failure`, reuse the shared detail page used by attacks. Start with expected behavior, then explain the failing transition, observed symptoms, diagnosis and prevention. Supply stages and references.
+7. For `architecture`, read `.agents/skills/product-architecture/SKILL.md`. Omit the step player and `steps` in source data, and supply sourced `adoptionCases` for the shared Detail page.
+
+Keep detail articles focused on the visualization, how it works, and practical examples. Leave out standalone quizzes, FAQs, learning objectives, and common-misconception sections.
 
 Do not duplicate long explanatory callouts inside a visualization when the shared overview and steps sections already communicate them. Keep labels that are necessary to interpret the active state.
 
@@ -70,7 +72,7 @@ For Network category topics, default to the visualization design used by [MCP (`
 
 For other categories, choose one primary skill using this order:
 
-0. Use `.agents/skills/product-architecture` **first** for any new or updated `category: "architecture"` article. It requires a complete labeled relationship map, a curated core component explorer and an in-place inspector before the shared article, with sourced adoption cases in place of exercises. Do not treat a product-decomposition page as a chronological workflow.
+0. Use `.agents/skills/product-architecture` **first** for any new or updated `category: "architecture"` article. It requires a complete labeled relationship map, a curated core component explorer and an in-place inspector before the shared article, with sourced adoption cases. Do not treat a product-decomposition page as a chronological workflow.
 
 1. Use `.agents/skills/algorithm-visualizer` when the learner follows mutations of an algorithm or data structure.
 2. Use `.agents/skills/data-placement-visualizer` when the learner asks where data lives, how keys map to partitions, how copies differ, or how ownership changes during replication, sharding, rebalancing, or failover. `DB Replication과 Sharding` belongs here.
