@@ -1,0 +1,59 @@
+name: Delete merged branch
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  delete-branch:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.id == github.event.repository.id &&
+      github.event.pull_request.head.ref != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete the branch at the merged commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          ref="refs/heads/$HEAD_REF"
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          git -C "$scratch" init --quiet
+          git -C "$scratch" config credential.helper ''
+          git -C "$scratch" config --add credential.helper '!gh auth git-credential'
+
+          current_ref=$(git -C "$scratch" ls-remote --refs "$remote" "$ref")
+          if [[ "$current_ref" != "$HEAD_SHA"$'\t'"$ref" ]]; then
+            echo 'The branch is already gone or has changed since the merge.'
+            exit 0
+          fi
+
+          protected=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/branches" \
+            -F protected=true -F per_page=100 | jq -r --arg ref "$HEAD_REF" \
+            '.[] | select(.name == $ref) | .name')
+          if [[ -n "$protected" ]]; then
+            echo 'Keeping the protected branch.'
+            exit 0
+          fi
+
+          open_prs=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -F per_page=100 | jq -r --arg ref "$HEAD_REF" --arg repo "$GITHUB_REPOSITORY" \
+            '.[] | select(.base.ref == $ref or (.head.ref == $ref and .head.repo.full_name == $repo)) | .number')
+          if [[ -n "$open_prs" ]]; then
+            echo 'Keeping the branch because another open pull request uses it.'
+            exit 0
+          fi
+
+          # Require the merged head even if a push races the checks above.
+          git -C "$scratch" push --force-with-lease="$ref:$HEAD_SHA" "$remote" ":$ref"
