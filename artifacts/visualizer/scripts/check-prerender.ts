@@ -56,11 +56,18 @@ const notFound = fs.readFileSync(path.join(dir, "404.html"), "utf8");
 if (!notFound.includes('content="noindex, follow"')) {
   throw new Error("404 must be noindex");
 }
-if (!notFound.includes('<header class="border-b bg-background sticky top-0')
-  || !notFound.includes('id="not-found-heading"')
-  || !notFound.includes(">404</span>")
-  || !/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="[^"]+\.css"/.test(notFound)) {
-  throw new Error("404 must render the shared header and styled error content");
+const headerClasses = notFound.match(/<header\b[^>]*\sclass="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+if (!headerClasses.includes("sticky") || !headerClasses.includes("top-0")) {
+  throw new Error("404 must render the shared sticky header");
+}
+if (!notFound.includes('id="not-found-heading"') || !notFound.includes(">404</span>")) {
+  throw new Error("404 must render the error heading and status code");
+}
+const hasStylesheet = Array.from(notFound.matchAll(/<link\b[^>]*>/g)).some(([link]) =>
+  /\srel="stylesheet"/.test(link) && /\shref="[^"]+\.css"/.test(link),
+);
+if (!hasStylesheet) {
+  throw new Error("404 must link to the built stylesheet");
 }
 if (notFound.includes("adsbygoogle") || notFound.includes("googletagmanager")) {
   throw new Error("404 must omit AdSense and Analytics");
