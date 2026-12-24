@@ -52,7 +52,17 @@ const [sitemapDirective] = sitemapDirectives;
 if (sitemapDirectives.length !== 1 || sitemapDirective !== `Sitemap: ${SITE_ORIGIN}/sitemap.xml`) {
   throw new Error(`robots.txt must point to ${SITE_ORIGIN}/sitemap.xml`);
 }
-if (!fs.readFileSync(path.join(dir, "404.html"), "utf8").includes('content="noindex, follow"')) {
+const notFound = fs.readFileSync(path.join(dir, "404.html"), "utf8");
+if (!notFound.includes('content="noindex, follow"')) {
   throw new Error("404 must be noindex");
+}
+if (!notFound.includes('<header class="border-b bg-background sticky top-0')
+  || !notFound.includes('id="not-found-heading"')
+  || !notFound.includes(">404</span>")
+  || !/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="[^"]+\.css"/.test(notFound)) {
+  throw new Error("404 must render the shared header and styled error content");
+}
+if (notFound.includes("adsbygoogle") || notFound.includes("googletagmanager")) {
+  throw new Error("404 must omit AdSense and Analytics");
 }
 console.log(`[SSG validation] ${count} routes checked`);

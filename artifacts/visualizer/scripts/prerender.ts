@@ -55,9 +55,7 @@ try {
     return content.join("\n    ");
   }
 
-  const pages = allPublicPaths();
-  if (new Set(pages).size !== pages.length) throw new Error("Duplicate content routes");
-  for (const route of pages) {
+  function renderDocument(route: string, documentTemplate: string): string {
     const rendered = renderPage(route);
     if (!rendered.includes("<h1") || !rendered.includes("</h1>")) {
       throw new Error(`SSG rendered no page heading for ${route}`);
@@ -65,21 +63,23 @@ try {
     if (route.includes("/api-gateway") && !rendered.includes("Token Bucket")) {
       throw new Error("API Gateway explanatory content missing from initial HTML");
     }
-    const html = template
-      .replace("<!--seo-outlet-->", makeHead(route))
-      .replace('<div id="root"><!--ssg-outlet--></div>', `<div id="root" data-ssg="true">${rendered}</div>`);
+    const html = documentTemplate
+      .replace("<!--seo-outlet-->", () => makeHead(route))
+      .replace('<div id="root"><!--ssg-outlet--></div>', () => `<div id="root" data-ssg="true">${rendered}</div>`);
     if (html.includes("<!--ssg-outlet-->")) throw new Error(`Failed to inject SSR HTML for ${route}`);
+    return html;
+  }
+
+  const pages = allPublicPaths();
+  if (new Set(pages).size !== pages.length) throw new Error("Duplicate content routes");
+  for (const route of pages) {
     const destination = route === "/" ? path.join(outputDir, "index.html")
       : path.join(outputDir, route.slice(1), "index.html");
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.writeFileSync(destination, html, "utf8");
+    fs.writeFileSync(destination, renderDocument(route, template), "utf8");
   }
-  // A genuinely static 404 response: no AdSense or Analytics scripts on invalid pages.
-  fs.writeFileSync(path.join(outputDir, "404.html"), `<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow">
-<title>페이지를 찾을 수 없습니다 | PackeTracing</title></head>
-<body><main><h1>페이지를 찾을 수 없습니다</h1>
-<p>요청하신 학습 페이지가 존재하지 않습니다.</p><a href="/">홈으로 이동</a></main></body></html>`, "utf8");
+  const errorTemplate = template.replace(/<!--tracking-start-->[\s\S]*?<!--tracking-end-->/, "");
+  fs.writeFileSync(path.join(outputDir, "404.html"), renderDocument("/404.html", errorTemplate), "utf8");
   console.log(`[SSG] Generated ${pages.length} pages plus 404.html`);
 } finally {
   await vite.close();
