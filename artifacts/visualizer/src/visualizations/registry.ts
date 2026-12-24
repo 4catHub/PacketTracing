@@ -13,6 +13,7 @@ export const VISUALIZER_REGISTRY: Record<
     "sms-alimtalk-delivery": lazy(() => import("@/visualizations/MessageDeliveryArchitectureViz")),
   },
   workflows: {
+    "creator-support-payments": lazy(() => import("@/visualizations/CreatorSupportViz")),
     "pdf-conversion": lazy(() => import("@/visualizations/PdfConversionViz")),
     "neural-machine-translation": lazy(() => import("@/visualizations/NeuralMachineTranslationViz")),
     "search-indexing": lazy(() => import("@/visualizations/SearchIndexingViz")),
