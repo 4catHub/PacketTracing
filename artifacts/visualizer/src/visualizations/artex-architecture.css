@@ -1,0 +1,166 @@
+.artex-map-frame {
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  background: hsl(var(--background));
+  padding: clamp(0.625rem, 3vw, 1.75rem);
+}
+
+.artex-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(4.1rem, 19%, 8rem) minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(4.875rem, auto) 2.5rem) minmax(4.875rem, auto);
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.artex-node {
+  --artex-tone: var(--color-teal-700);
+  --artex-icon-bg: var(--color-teal-100);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.625rem;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.artex-node[data-tone="data"] {
+  --artex-tone: var(--color-violet-700);
+  --artex-icon-bg: var(--color-violet-100);
+}
+
+.artex-node[data-tone="external"] {
+  --artex-tone: var(--color-sky-700);
+  --artex-icon-bg: var(--color-sky-100);
+  border-style: dashed;
+}
+
+.dark .artex-node {
+  --artex-tone: var(--color-teal-300);
+  --artex-icon-bg: var(--color-teal-950);
+}
+
+.dark .artex-node[data-tone="data"] {
+  --artex-tone: var(--color-violet-300);
+  --artex-icon-bg: var(--color-violet-950);
+}
+
+.dark .artex-node[data-tone="external"] {
+  --artex-tone: var(--color-sky-300);
+  --artex-icon-bg: var(--color-sky-950);
+}
+
+.artex-node:hover,
+.artex-node[data-neighbor="true"] {
+  border-color: color-mix(in srgb, var(--artex-tone) 55%, hsl(var(--border)));
+}
+
+.artex-node[aria-pressed="true"] {
+  border-color: var(--artex-tone);
+  box-shadow: inset 0 0 0 1px var(--artex-tone);
+}
+
+.artex-node:focus-visible {
+  z-index: 1;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.artex-node-icon {
+  display: grid;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--artex-icon-bg);
+  color: var(--artex-tone);
+}
+
+.artex-selected-mark {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  color: var(--artex-tone);
+}
+
+.artex-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  color: hsl(var(--muted-foreground));
+}
+
+.artex-link[data-connected="true"] {
+  color: var(--color-teal-800);
+}
+
+.dark .artex-link[data-connected="true"] {
+  color: var(--color-teal-300);
+}
+
+.artex-link > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25px;
+  opacity: 0.45;
+}
+
+.artex-link[data-connected="true"] > svg {
+  stroke-width: 2px;
+  opacity: 0.9;
+}
+
+.artex-link-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.1875rem;
+  background: hsl(var(--background));
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.artex-link[data-connected="true"] .artex-link-label {
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.artex-link-label > svg {
+  flex: none;
+}
+
+@media (max-width: 540px) {
+  .artex-node[data-mode="map"] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3125rem;
+    padding: 0.4375rem;
+  }
+
+  .artex-node-icon {
+    min-width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .artex-node-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}

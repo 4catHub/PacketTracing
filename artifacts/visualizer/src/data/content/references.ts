@@ -1,3 +1,4 @@
+import { artexReferences } from "./architectures/artex";
 import type { ContentItem } from "./content-types";
 
 export interface ContentReference {
@@ -7,6 +8,7 @@ export interface ContentReference {
 
 // Curated background reading, not a claim that each visualization reproduces the linked implementation.
 export const CONTENT_REFERENCES: Record<string, readonly ContentReference[]> = {
+  "architecture:artex": artexReferences,
   "architecture:rust-migration": [
     {
       "title": "OpenAI · Scaling online storage (2026-09-11)",
