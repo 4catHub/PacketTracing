@@ -34,6 +34,7 @@ export interface ContentItem {
   examples: string[];
   complexity?: ComplexityInfo;
   related?: RelatedItem[];
+  adoptionCasesKind?: "observed-abuse";
   adoptionCases?: AdoptionCase[];
   keyTakeaways?: string[];
 }

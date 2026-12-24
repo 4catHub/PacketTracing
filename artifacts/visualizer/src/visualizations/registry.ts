@@ -6,6 +6,7 @@ export const VISUALIZER_REGISTRY: Record<
   Record<string, React.LazyExoticComponent<React.ComponentType>>
 > = {
   architectures: {
+    artex: lazy(() => import("@/visualizations/ArtexArchitectureViz")),
     "rust-migration": lazy(() => import("@/visualizations/RustMigrationViz")),
     instagram: lazy(() => import("@/visualizations/InstagramArchitectureViz")),
     shopify: lazy(() => import("@/visualizations/ShopifyArchitectureViz")),

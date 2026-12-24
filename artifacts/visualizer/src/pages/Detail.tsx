@@ -269,11 +269,12 @@ export default function Detail() {
           <section className="mt-8 space-y-3" data-testid="adoption-section" aria-labelledby="adoption-title">
             <h3 id="adoption-title" className="text-base font-bold text-foreground flex items-center gap-2">
               <span className="w-1.5 h-4 rounded-full bg-sky-600" />
-              국내·해외 활용 사례
+              {item.adoptionCasesKind === "observed-abuse" ? "국내·해외 악용 관측 사례" : "국내·해외 활용 사례"}
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              공개된 사례를 기준으로 확인한 사용처입니다. 한국 브랜드의 해외몰과 국내 운영 사례는 구분하며,
-              사례 발표 이후의 도입 상태까지 보증하지 않습니다.
+              {item.adoptionCasesKind === "observed-abuse"
+                ? "공개 조사에서 확인된 악용 활동과 영향 범위입니다."
+                : "공개된 사례를 기준으로 확인한 사용처입니다. 한국 브랜드의 해외몰과 국내 운영 사례는 구분하며, 사례 발표 이후의 도입 상태까지 보증하지 않습니다."}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {item.adoptionCases.map((adoption) => (
