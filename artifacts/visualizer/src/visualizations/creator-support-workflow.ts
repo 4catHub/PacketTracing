@@ -14,13 +14,25 @@ export type SupportActor =
   | "network"
   | "ledger"
   | "creatorBank";
+export type SupportToken =
+  | "form"
+  | "session"
+  | "card"
+  | "receipt"
+  | "webhook"
+  | "row"
+  | "payout"
+  | "money"
+  | "blocked"
+  | "error";
+
 export type SupportTransition = WorkflowTransition & {
   from: SupportActor;
   to: SupportActor;
-  money?: boolean;
+  token: SupportToken;
 };
 
-type SupportStep = Omit<WorkflowVisualizationStep, "transitions"> & {
+export type SupportStep = Omit<WorkflowVisualizationStep, "transitions"> & {
   transitions: SupportTransition[];
   stage: string;
   state: [payment: string, support: string, payout: string];
@@ -119,7 +131,7 @@ const prepare = step(
   "후원 대상과 금액 고정",
   "플랫폼 서버가 크리에이터·금액·통화를 저장합니다. 이후 승인과 알림은 이 후원 요청에 연결합니다.",
   ["결제 전", "요청 생성", "지급 전"],
-  [{ from: "supporter", to: "platform", label: "후원 요청" }],
+  [{ from: "supporter", to: "platform", label: "후원 요청", token: "form" }],
   [
     trace("supporter", "크리에이터와 금액 선택", 0, 0.4),
     trace("platform", "후원 요청 식별자 저장", 0.4, 1),
@@ -131,7 +143,15 @@ const record = step(
   "원장 저장 후 방송 알림",
   "서버가 확인한 거래 ID와 금액을 후원 원장에 기록하고 같은 트랜잭션에 알림 발행 기록을 저장합니다. 웹훅이 재전송되어도 한 건으로 반영합니다.",
   ["결제 확정", "알림 발행", "지급 전"],
-  [{ from: "platform", to: "ledger", label: "후원 확정 기록", kind: "state" }],
+  [
+    {
+      from: "platform",
+      to: "ledger",
+      label: "후원 확정 기록",
+      token: "row",
+      kind: "state",
+    },
+  ],
   [
     trace("platform", "확정 상태와 금액 검증", 0, 0.3),
     trace("ledger", "후원·알림 기록 저장", 0.3, 0.8),
@@ -149,7 +169,7 @@ const payout = step(
       from: "provider",
       to: "creatorBank",
       label: "은행 계좌 입금",
-      money: true,
+      token: "money",
     },
   ],
   [
@@ -167,14 +187,22 @@ const payoutFailure = step(
   [
     {
       from: "provider",
+      to: "creatorBank",
+      label: "계좌 지급 차단",
+      token: "blocked",
+    },
+    {
+      from: "provider",
       to: "platform",
       label: "지급 실패 통지",
+      token: "error",
       kind: "event",
     },
   ],
   [
-    trace("provider", "계좌 지급 실패", 0, 0.45, "network", "danger"),
-    trace("platform", "실패 확인·재처리 대기", 0.45, 1, "wait", "warning"),
+    trace("creatorBank", "계좌 지급 거절", 0, 0.3, "network", "danger"),
+    trace("provider", "실패 결과 통지", 0.3, 0.64, "network", "danger"),
+    trace("platform", "실패 확인·재처리 대기", 0.64, 1, "wait", "warning"),
   ],
 );
 
@@ -185,7 +213,14 @@ const domesticSteps = [
     "PG 위젯에서 가상계좌 선택",
     "후원자는 계약된 카드, 간편결제, 계좌이체, 가상계좌 중 하나를 고릅니다. 이 예시는 후원자가 나중에 입금하는 가상계좌 경로입니다.",
     ["결제수단 선택", "확정 대기", "지급 전"],
-    [{ from: "supporter", to: "provider", label: "PG 위젯 결제" }],
+    [
+      {
+        from: "supporter",
+        to: "provider",
+        label: "PG 위젯 열기",
+        token: "session",
+      },
+    ],
     [
       trace("supporter", "가상계좌 방식 선택", 0, 0.4),
       trace("provider", "브라우저에 거래 키 전달", 0.4, 1, "network"),
@@ -196,7 +231,14 @@ const domesticSteps = [
     "승인 API로 가상계좌 발급",
     "플랫폼이 브라우저에서 받은 주문번호와 금액을 저장값과 대조하고 거래 키로 승인합니다. 가상계좌는 발급 후 입금 대기, 카드 결제는 승인 성공 시 결제 확정입니다.",
     ["가상계좌 입금 대기", "확정 대기", "지급 전"],
-    [{ from: "platform", to: "provider", label: "승인 API 호출" }],
+    [
+      {
+        from: "platform",
+        to: "provider",
+        label: "승인 API 호출",
+        token: "form",
+      },
+    ],
     [
       trace("platform", "주문과 금액 대조", 0, 0.3),
       trace("provider", "승인 및 가상계좌 발급", 0.3, 0.65, "network"),
@@ -210,15 +252,29 @@ const domesticSteps = [
     ["입금 완료", "기록 준비", "지급 전"],
     [
       {
+        from: "supporter",
+        to: "network",
+        label: "가상계좌 입금",
+        token: "money",
+      },
+      {
         from: "network",
         to: "provider",
-        label: "은행 입금 결과",
+        label: "은행 입금 확인서",
+        token: "receipt",
         kind: "event",
       },
-      { from: "provider", to: "platform", label: "입금 웹훅", kind: "event" },
+      {
+        from: "provider",
+        to: "platform",
+        label: "입금 웹훅",
+        token: "webhook",
+        kind: "event",
+      },
     ],
     [
-      trace("network", "입금 확인", 0, 0.3),
+      trace("supporter", "가상계좌로 이체", 0, 0.18, "network"),
+      trace("network", "입금 확인", 0.18, 0.3),
       trace("provider", "입금 웹훅 전송", 0.3, 0.65, "network"),
       trace("platform", "입금 완료 상태 확인", 0.65, 1),
     ],
@@ -229,7 +285,14 @@ const domesticSteps = [
     "지급 가능 잔액을 확인하고 요청",
     "PG 계약 주기가 지나면 대금이 플랫폼의 지급 가능 정산 잔액에 반영됩니다. 플랫폼이 수수료와 환불액을 대사하고 등록된 크리에이터에 대한 지급을 별도 요청합니다.",
     ["결제 확정", "후원 반영", "PG 지급 요청"],
-    [{ from: "platform", to: "provider", label: "KRW 지급 요청" }],
+    [
+      {
+        from: "platform",
+        to: "provider",
+        label: "KRW 지급 요청",
+        token: "payout",
+      },
+    ],
     [
       trace("provider", "계약 주기까지 대기", 0, 0.42, "wait"),
       trace("platform", "잔액 확인·수익자별 계산", 0.42, 0.75),
@@ -257,6 +320,7 @@ function stripeSteps(direct: boolean): SupportStep[] {
           from: "platform",
           to: "provider",
           label: direct ? "연결 계정 Session" : "플랫폼 Session",
+          token: "session",
         },
       ],
       [
@@ -270,8 +334,18 @@ function stripeSteps(direct: boolean): SupportStep[] {
       "후원자는 Checkout에서 지원 결제수단을 선택합니다. 이 예시에서는 Stripe가 카드 네트워크로 승인을 요청합니다.",
       ["승인 처리", "확정 대기", "지급 전"],
       [
-        { from: "supporter", to: "provider", label: "Checkout 결제" },
-        { from: "provider", to: "network", label: "카드 승인 요청" },
+        {
+          from: "supporter",
+          to: "provider",
+          label: "Checkout 결제",
+          token: "card",
+        },
+        {
+          from: "provider",
+          to: "network",
+          label: "카드 승인 요청",
+          token: "card",
+        },
       ],
       [
         trace("supporter", "카드 결제 제출", 0, 0.3),
@@ -289,9 +363,16 @@ function stripeSteps(direct: boolean): SupportStep[] {
           from: "network",
           to: "provider",
           label: "카드 승인 결과",
+          token: "receipt",
           kind: "response",
         },
-        { from: "provider", to: "platform", label: "결제 웹훅", kind: "event" },
+        {
+          from: "provider",
+          to: "platform",
+          label: "결제 웹훅",
+          token: "webhook",
+          kind: "event",
+        },
       ],
       [
         trace("network", "승인 결과 반환", 0, 0.25, "network"),
@@ -314,6 +395,7 @@ function stripeSteps(direct: boolean): SupportStep[] {
           from: "provider",
           to: "platform",
           label: "수납·잔액 대사",
+          token: "receipt",
           kind: "event",
         },
       ],
