@@ -1,4 +1,5 @@
 import { artexArchitectureContent } from "./content/architectures/artex";
+import { creatorSupportPaymentsContent } from "./content/workflows/creator-support-payments";
 import { rustMigrationContent } from "./content/architectures/rust-migration";
 import { instagramArchitectureContent } from "./content/architectures/instagram";
 import { messageDeliveryArchitectureContent } from "./content/architectures/sms-alimtalk-delivery";
@@ -79,6 +80,7 @@ export type {
 
 export const contentData: ContentItem[] = [
   artexArchitectureContent,
+  creatorSupportPaymentsContent,
   rustMigrationContent,
   instagramArchitectureContent,
   messageDeliveryArchitectureContent,
